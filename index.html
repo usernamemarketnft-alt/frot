@@ -1,0 +1,924 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Apple of Fortune</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Tajawal:wght@400;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root {
+  --neon: #00d4ff;
+  --gold: #f0c040;
+  --bg: #03091a;
+}
+* { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+
+body {
+  font-family:'Tajawal',sans-serif;
+  background:
+    radial-gradient(ellipse at 20% 80%, rgba(0,80,180,0.15) 0%, transparent 50%),
+    radial-gradient(ellipse at 80% 15%, rgba(0,160,100,0.08) 0%, transparent 50%),
+    linear-gradient(180deg,#03091a 0%,#020610 100%);
+  min-height:100vh;
+  display:flex; flex-direction:column; align-items:center; justify-content:center;
+  padding:6px; overflow-x:hidden;
+}
+
+/* ── FRAME ── */
+.game-frame {
+  width:100%; max-width:390px;
+  background:linear-gradient(170deg,#07111f 0%,#050d18 60%,#030a12 100%);
+  border-radius:22px;
+  border:1px solid rgba(0,180,255,0.2);
+  box-shadow:0 0 0 1px rgba(0,80,160,0.3),0 0 60px rgba(0,100,200,0.1),0 0 120px rgba(0,0,0,0.9),inset 0 1px 0 rgba(0,200,255,0.07);
+  overflow:hidden; position:relative;
+}
+.game-frame::before {
+  content:''; position:absolute; top:0; left:0; right:0; height:2px;
+  background:linear-gradient(90deg,transparent,#00aaff 30%,#00ffcc 50%,#00aaff 70%,transparent);
+  opacity:0.7;
+}
+.game-frame::after {
+  content:''; position:absolute; bottom:0; left:0; right:0; height:1px;
+  background:linear-gradient(90deg,transparent,#0066aa 30%,#00aaff 50%,#0066aa 70%,transparent);
+  opacity:0.45;
+}
+
+/* ── TOP BAR ── */
+.top-bar {
+  background:linear-gradient(180deg,rgba(0,20,45,0.98) 0%,rgba(0,15,35,1) 100%);
+  padding:8px 10px;
+  display:flex; align-items:center; justify-content:space-between; gap:6px;
+  border-bottom:1px solid rgba(0,150,220,0.18);
+  position:relative;
+}
+.top-bar::after {
+  content:''; position:absolute; bottom:0; left:0; right:0; height:1px;
+  background:linear-gradient(90deg,transparent,rgba(0,200,255,0.3),transparent);
+}
+.btn-icon {
+  width:32px; height:32px;
+  background:rgba(0,100,180,0.15);
+  border-radius:9px;
+  border:1px solid rgba(0,150,234,0.25);
+  box-shadow:0 2px 8px rgba(0,0,0,0.5),inset 0 1px 0 rgba(0,180,255,0.08);
+  display:flex; align-items:center; justify-content:center;
+  cursor:pointer; flex-shrink:0;
+}
+
+/* ── PAYMENT SELECTOR ── */
+.pay-wrap {
+  flex:1; display:flex;
+  background:rgba(0,0,0,0.3);
+  border:1px solid rgba(0,150,220,0.2);
+  border-radius:10px; overflow:hidden;
+}
+.pay-btn {
+  flex:1; padding:7px 2px;
+  font-size:10.5px; font-weight:900;
+  font-family:'Tajawal',sans-serif;
+  color:rgba(100,160,220,0.5);
+  background:transparent; border:none;
+  border-right:1px solid rgba(0,120,190,0.12);
+  cursor:pointer; transition:all 0.18s;
+  white-space:nowrap;
+}
+.pay-btn:last-child { border-right:none; }
+.pay-btn:hover { color:rgba(150,210,255,0.8); background:rgba(0,100,180,0.1); }
+.pay-btn.act-ton  { background:rgba(0,152,234,0.22);  color:#29b6f6; text-shadow:0 0 8px rgba(0,180,255,0.55); }
+.pay-btn.act-usdt { background:rgba(38,161,123,0.22); color:#26d49f; text-shadow:0 0 8px rgba(38,200,140,0.55); }
+.pay-btn.act-iqd  { background:rgba(200,160,30,0.22); color:#ffd740; text-shadow:0 0 8px rgba(220,180,0,0.55); }
+.pay-btn.act-egp  { background:rgba(200,70,50,0.22);  color:#ff7055; text-shadow:0 0 8px rgba(220,80,50,0.55); }
+
+/* ── BALANCE STRIP ── */
+.bal-strip {
+  background:linear-gradient(90deg,rgba(0,15,35,0.95),rgba(0,20,45,0.98),rgba(0,15,35,0.95));
+  border-bottom:1px solid rgba(0,120,200,0.15);
+  padding:5px 12px;
+  display:flex; align-items:center; justify-content:space-between; gap:8px;
+}
+.bal-main {
+  display:flex; flex-direction:column; align-items:flex-start;
+}
+.bal-label { font-size:9px; color:rgba(100,160,220,0.6); letter-spacing:1px; font-weight:700; }
+.bal-value {
+  font-size:18px; font-weight:900; font-family:'Cinzel',serif;
+  color:#29b6f6;
+  text-shadow:0 0 12px rgba(0,180,255,0.5);
+  line-height:1.1;
+}
+.bal-usd { font-size:11px; color:rgba(100,200,255,0.5); font-weight:700; }
+
+.bal-conversions {
+  display:flex; gap:6px; flex-wrap:wrap; justify-content:flex-end;
+}
+.bal-conv-item {
+  background:rgba(0,0,0,0.3);
+  border:1px solid rgba(0,120,200,0.15);
+  border-radius:6px;
+  padding:3px 7px;
+  font-size:9.5px; font-weight:800;
+  color:rgba(150,200,240,0.7);
+  white-space:nowrap;
+}
+.bal-conv-item.active-cur {
+  border-color:rgba(0,180,255,0.4);
+  color:#29b6f6;
+  background:rgba(0,100,200,0.15);
+}
+
+/* ── STATUS BAR ── */
+.status-wrap { padding:5px 10px; }
+.status-bar {
+  border-radius:10px; padding:7px 14px;
+  text-align:center; color:#fff; font-size:13px; font-weight:800;
+  min-height:34px; display:flex; align-items:center; justify-content:center;
+  font-family:'Tajawal',sans-serif;
+  position:relative; overflow:hidden;
+  background:linear-gradient(90deg,rgba(100,0,0,0.85),rgba(160,10,10,0.9),rgba(100,0,0,0.85));
+  border:1px solid rgba(200,30,30,0.22);
+  box-shadow:inset 0 1px 0 rgba(255,80,80,0.08),0 2px 10px rgba(0,0,0,0.5);
+}
+.status-bar::before {
+  content:''; position:absolute; top:0; left:0; right:0; height:50%;
+  background:linear-gradient(180deg,rgba(255,255,255,0.04) 0%,transparent 100%);
+  pointer-events:none;
+}
+.status-bar.profit {
+  background:linear-gradient(90deg,rgba(0,70,25,0.9),rgba(0,120,50,0.95),rgba(0,70,25,0.9));
+  border-color:rgba(0,200,80,0.22);
+  box-shadow:0 0 16px rgba(0,180,70,0.1),inset 0 1px 0 rgba(100,255,150,0.07);
+}
+.status-bar.lose {
+  background:linear-gradient(90deg,rgba(100,0,0,0.9),rgba(160,10,10,0.95),rgba(100,0,0,0.9));
+  border-color:rgba(200,30,30,0.22);
+}
+.status-bar.neutral {
+  background:linear-gradient(90deg,rgba(5,18,40,0.9),rgba(8,25,55,0.95),rgba(5,18,40,0.9));
+  border-color:rgba(0,140,220,0.2);
+  color:rgba(80,190,255,0.9);
+}
+
+/* ── GAME AREA ── */
+.game-area { display:flex; padding:4px 8px 5px 8px; gap:5px; }
+.grid { flex:1; display:flex; flex-direction:column; gap:2.5px; }
+.row  { display:flex; gap:2.5px; height:44px; }
+
+/* ── CELL ── */
+.cell {
+  flex:1; border-radius:8px;
+  background:linear-gradient(155deg,rgba(14,28,55,0.95) 0%,rgba(9,18,38,0.98) 50%,rgba(6,12,28,1) 100%);
+  border:1px solid rgba(0,100,180,0.2);
+  box-shadow:inset 0 1px 0 rgba(0,180,255,0.06),inset 0 -1px 0 rgba(0,0,0,0.4),1px 1px 4px rgba(0,0,0,0.5);
+  cursor:pointer;
+  display:flex; align-items:center; justify-content:center;
+  font-size:0;
+  transition:transform 0.12s,box-shadow 0.12s,border-color 0.12s;
+  position:relative; overflow:hidden;
+}
+.cell::after {
+  content:''; position:absolute; top:0; left:0; right:0; height:45%;
+  background:linear-gradient(180deg,rgba(0,160,255,0.05) 0%,transparent 100%);
+  border-radius:7px 7px 0 0; pointer-events:none;
+}
+.row.active .cell:hover {
+  transform:scale(1.08);
+  border-color:rgba(0,210,255,0.55);
+  box-shadow:0 0 0 2px rgba(0,200,255,0.35),0 0 16px rgba(0,150,234,0.35),inset 0 1px 0 rgba(0,230,255,0.12);
+  z-index:3;
+}
+.row.inactive .cell { opacity:0.28; cursor:default; pointer-events:none; filter:saturate(0.3); }
+.row.done     .cell { cursor:default; pointer-events:none; }
+
+.cell.correct,.cell.rev-safe {
+  background:linear-gradient(155deg,rgba(0,180,70,0.22) 0%,rgba(0,130,50,0.32) 50%,rgba(0,90,35,0.42) 100%);
+  border-color:rgba(0,220,90,0.38);
+  box-shadow:0 0 10px rgba(0,200,80,0.18),inset 0 1px 0 rgba(100,255,150,0.12);
+  cursor:default;
+}
+.cell.wrong,.cell.rev-bomb {
+  background:linear-gradient(155deg,rgba(255,40,20,0.28) 0%,rgba(200,20,10,0.38) 50%,rgba(140,10,5,0.48) 100%);
+  border-color:rgba(255,60,40,0.38);
+  box-shadow:0 0 10px rgba(220,20,10,0.22),inset 0 1px 0 rgba(255,120,100,0.1);
+  cursor:default;
+}
+.cell.wrong { animation:shake 0.35s ease; }
+@keyframes shake {
+  0%,100%{transform:translateX(0)} 20%{transform:translateX(-5px)}
+  40%{transform:translateX(5px)} 60%{transform:translateX(-4px)} 80%{transform:translateX(4px)}
+}
+.apple-svg,.core-svg {
+  width:70%; height:70%; display:none;
+  pointer-events:none; position:relative; z-index:1;
+  filter:drop-shadow(0 2px 4px rgba(0,0,0,0.5));
+}
+.cell.correct .apple-svg,.cell.rev-safe .apple-svg { display:block; }
+.cell.wrong   .core-svg, .cell.rev-bomb .core-svg  { display:block; }
+
+/* ── MULTIPLIER PANELS ── */
+.multipliers { display:flex; flex-direction:column; gap:2.5px; width:70px; }
+.mult {
+  height:44px; border-radius:8px;
+  background:linear-gradient(175deg,rgba(12,24,48,0.95) 0%,rgba(8,16,34,0.98) 60%,rgba(5,11,24,1) 100%);
+  border:1px solid rgba(0,90,160,0.18);
+  box-shadow:inset 0 1px 0 rgba(0,150,255,0.05),1px 2px 5px rgba(0,0,0,0.5);
+  display:flex; align-items:center; justify-content:center;
+  color:rgba(80,150,220,0.55); font-size:10.5px; font-weight:900;
+  font-family:'Cinzel',serif;
+  text-shadow:0 1px 3px rgba(0,0,0,0.9);
+  transition:all 0.3s; position:relative; overflow:hidden;
+  letter-spacing:-0.3px;
+}
+.mult::after {
+  content:''; position:absolute; top:0; left:0; right:0; height:40%;
+  background:linear-gradient(180deg,rgba(0,150,255,0.04) 0%,transparent 100%);
+  border-radius:7px 7px 0 0; pointer-events:none;
+}
+.mult.current {
+  background:linear-gradient(160deg,rgba(0,180,255,0.22) 0%,rgba(0,120,220,0.32) 50%,rgba(0,80,180,0.42) 100%);
+  border-color:rgba(0,200,255,0.48);
+  color:#fff;
+  box-shadow:0 0 0 1.5px rgba(0,200,255,0.28),0 0 18px rgba(0,160,255,0.3),inset 0 1px 0 rgba(0,230,255,0.18);
+  text-shadow:0 0 10px rgba(0,220,255,0.75),0 1px 2px rgba(0,0,0,0.7);
+  font-size:10px;
+}
+.mult.passed {
+  background:linear-gradient(160deg,rgba(0,180,70,0.2) 0%,rgba(0,130,50,0.28) 50%,rgba(0,90,35,0.36) 100%);
+  border-color:rgba(0,210,80,0.38);
+  color:#90ffcc;
+  box-shadow:0 0 8px rgba(0,180,70,0.18),inset 0 1px 0 rgba(100,255,160,0.12);
+  text-shadow:0 1px 2px rgba(0,0,0,0.7);
+}
+.mult.dim { opacity:0.25; filter:saturate(0.2); }
+
+/* ── CASHOUT FLASH TOAST ── */
+.cashout-toast {
+  position:absolute;
+  top:50%; left:50%;
+  transform:translate(-50%,-50%) scale(0.7);
+  background:linear-gradient(135deg,rgba(0,18,40,0.97),rgba(0,25,55,0.99));
+  border:1.5px solid rgba(0,220,255,0.5);
+  border-radius:16px;
+  padding:18px 28px;
+  text-align:center;
+  z-index:30;
+  opacity:0; pointer-events:none;
+  transition:opacity 0.22s, transform 0.22s;
+  box-shadow:0 0 40px rgba(0,180,255,0.25),0 0 80px rgba(0,0,0,0.8);
+  min-width:200px;
+}
+.cashout-toast.show {
+  opacity:1; pointer-events:none;
+  transform:translate(-50%,-50%) scale(1);
+}
+.toast-label { font-size:11px; color:rgba(100,200,255,0.7); font-weight:700; letter-spacing:1px; margin-bottom:4px; }
+.toast-amount {
+  font-family:'Cinzel',serif;
+  font-size:32px; font-weight:900;
+  color:var(--gold);
+  text-shadow:0 0 20px rgba(255,180,0,0.8),0 0 40px rgba(255,120,0,0.4);
+  animation:pg 1s infinite alternate;
+}
+@keyframes pg {
+  from{text-shadow:0 0 15px rgba(255,180,0,0.7)}
+  to  {text-shadow:0 0 30px rgba(255,200,0,1),0 0 60px rgba(255,140,0,0.4)}
+}
+.toast-sub { font-size:12px; color:rgba(100,220,255,0.8); margin-top:6px; font-weight:800; }
+.toast-bal { font-size:11px; color:rgba(80,180,220,0.6); margin-top:4px; font-weight:700; }
+
+/* ── DECO LINE ── */
+.deco-line {
+  height:1px;
+  background:linear-gradient(90deg,transparent,rgba(0,180,255,0.25),rgba(0,120,200,0.12),transparent);
+  margin:0 10px;
+}
+
+/* ── CONTROLS ── */
+.controls {
+  padding:9px 12px;
+  display:flex; gap:8px; align-items:center;
+  background:linear-gradient(180deg,rgba(3,12,28,0.98) 0%,rgba(2,8,20,1) 100%);
+  border-top:1px solid rgba(0,100,180,0.15);
+}
+.bet-box {
+  background:rgba(3,12,30,0.95);
+  border:1px solid rgba(0,150,234,0.32);
+  border-radius:10px;
+  padding:7px 8px; color:#29b6f6;
+  font-size:12px; font-weight:900;
+  font-family:'Cinzel',serif;
+  min-width:78px; text-align:center; flex-shrink:0;
+  box-shadow:inset 0 1px 0 rgba(0,180,255,0.06),0 0 8px rgba(0,100,200,0.08);
+  text-shadow:0 0 8px rgba(0,180,255,0.35);
+  line-height:1.2;
+}
+.bet-box small { font-size:9px; opacity:0.65; display:block; }
+.btn-coins {
+  width:46px; height:46px;
+  background:radial-gradient(circle at 38% 32%,rgba(0,180,255,0.28) 0%,rgba(0,100,200,0.32) 55%,rgba(0,60,150,0.42) 100%);
+  border-radius:12px;
+  border:1px solid rgba(0,160,234,0.38);
+  box-shadow:0 3px 10px rgba(0,80,180,0.22),inset 0 1px 0 rgba(0,200,255,0.12);
+  display:flex; align-items:center; justify-content:center;
+  cursor:pointer; flex-shrink:0; transition:transform 0.12s;
+}
+.btn-coins:active { transform:scale(0.9) translateY(2px); }
+.btn-play-round {
+  width:54px; height:54px;
+  background:radial-gradient(circle at 38% 30%,rgba(0,240,120,0.88),rgba(0,180,80,0.93) 55%,rgba(0,120,50,0.98) 100%);
+  border-radius:50%;
+  border:1.5px solid rgba(0,220,100,0.48);
+  box-shadow:0 5px 0 rgba(0,60,25,0.82),0 6px 16px rgba(0,180,80,0.28),inset 0 1px 0 rgba(150,255,180,0.28);
+  display:flex; align-items:center; justify-content:center;
+  cursor:pointer; flex-shrink:0;
+  transition:transform 0.12s,box-shadow 0.12s;
+}
+.btn-play-round:active {
+  transform:scale(0.93) translateY(4px);
+  box-shadow:0 1px 0 rgba(0,60,25,0.82),0 2px 6px rgba(0,180,80,0.18),inset 0 1px 0 rgba(150,255,180,0.28);
+}
+.btn-cashout {
+  flex:1; padding:12px 6px;
+  background:linear-gradient(180deg,rgba(0,210,90,0.88) 0%,rgba(0,165,65,0.93) 50%,rgba(0,120,45,0.98) 100%);
+  border:none; border-radius:11px; color:#fff;
+  font-size:14px; font-weight:900; font-family:'Tajawal',sans-serif;
+  cursor:pointer;
+  box-shadow:0 4px 0 rgba(0,55,20,0.88),0 5px 14px rgba(0,180,70,0.22),inset 0 1px 0 rgba(180,255,200,0.22);
+  transition:transform 0.12s,box-shadow 0.12s;
+}
+.btn-cashout:active { transform:translateY(3px); box-shadow:0 1px 0 rgba(0,55,20,0.88); }
+
+/* ── DEMO BAR ── */
+.demo-bar {
+  background:rgba(2,8,20,0.98);
+  padding:7px 12px; display:flex; align-items:center; gap:7px;
+  border-top:1px solid rgba(0,80,150,0.15);
+}
+.demo-badge {
+  background:linear-gradient(135deg,rgba(200,30,20,0.88),rgba(140,10,10,0.93));
+  color:#fff; font-size:10px; font-weight:900;
+  padding:3px 7px; border-radius:5px;
+  font-family:'Cinzel',serif; letter-spacing:1px;
+  border:1px solid rgba(255,60,40,0.28);
+}
+.back-btn {
+  background:rgba(0,80,180,0.22);
+  border:1px solid rgba(0,130,220,0.28); border-radius:8px; color:#fff;
+  width:30px; height:30px;
+  display:flex; align-items:center; justify-content:center; cursor:pointer;
+}
+.register-btn {
+  flex:1;
+  background:linear-gradient(180deg,rgba(0,200,90,0.88) 0%,rgba(0,150,60,0.93) 100%);
+  border:none; border-radius:8px; color:#fff;
+  font-size:13px; font-weight:800; font-family:'Tajawal',sans-serif;
+  padding:7px; cursor:pointer;
+  box-shadow:0 3px 0 rgba(0,60,25,0.78);
+}
+.bal-chip-demo {
+  background:rgba(0,30,70,0.5);
+  border:1px solid rgba(0,120,200,0.2);
+  color:rgba(100,180,240,0.8); font-size:10px; font-weight:700;
+  padding:3px 8px; border-radius:6px;
+  display:flex; align-items:center; gap:4px; white-space:nowrap;
+}
+.bal-chip-demo b { font-size:11px; font-family:'Cinzel',serif; color:#29b6f6; }
+
+/* ── WIN OVERLAY ── */
+.win-overlay {
+  position:absolute; inset:0;
+  background:radial-gradient(ellipse at 50% 40%,rgba(2,15,35,0.97) 0%,rgba(1,8,20,0.99) 100%);
+  display:flex; flex-direction:column; align-items:center; justify-content:center;
+  z-index:20; opacity:0; pointer-events:none;
+  transition:opacity 0.4s; border-radius:20px;
+}
+.win-overlay.show { opacity:1; pointer-events:all; }
+.win-apple-anim {
+  width:80px; height:80px;
+  animation:wob 0.7s infinite alternate;
+  margin-bottom:10px;
+  filter:drop-shadow(0 6px 20px rgba(255,100,0,0.5));
+}
+@keyframes wob {
+  from{transform:rotate(-9deg) scale(1)} to{transform:rotate(9deg) scale(1.12)}
+}
+.win-glow {
+  font-family:'Cinzel',serif; color:var(--gold);
+  font-size:40px; font-weight:900;
+  text-shadow:0 0 30px rgba(255,180,0,0.8),0 0 60px rgba(255,120,0,0.4),0 2px 4px rgba(0,0,0,0.8);
+  animation:pg 1.2s infinite alternate;
+}
+.win-sub { color:rgba(100,220,255,0.85); font-size:15px; margin-top:8px; font-weight:700; }
+.win-newbal { color:rgba(80,200,255,0.6); font-size:12px; margin-top:5px; font-weight:700; }
+.btn-new {
+  margin-top:22px;
+  background:linear-gradient(180deg,rgba(0,200,90,0.88),rgba(0,150,60,0.93),rgba(0,110,45,0.98));
+  border:none; border-radius:12px; color:#fff;
+  font-size:15px; font-weight:900; font-family:'Tajawal',sans-serif;
+  padding:12px 34px; cursor:pointer;
+  box-shadow:0 5px 0 rgba(0,55,20,0.82),0 6px 18px rgba(0,180,70,0.28);
+  transition:transform 0.12s,box-shadow 0.12s;
+}
+.btn-new:active { transform:translateY(4px); box-shadow:0 1px 0 rgba(0,55,20,0.82); }
+</style>
+</head>
+<body>
+<div class="game-frame" id="frame">
+
+  <!-- TOP BAR -->
+  <div class="top-bar">
+    <div class="btn-icon">
+      <svg viewBox="0 0 24 24" width="16" height="16">
+        <circle cx="12" cy="12" r="9.5" fill="none" stroke="rgba(100,200,255,0.8)" stroke-width="1.8"/>
+        <circle cx="12" cy="8.2" r="1.3" fill="rgba(100,200,255,0.8)"/>
+        <line x1="12" y1="11.5" x2="12" y2="17" stroke="rgba(100,200,255,0.8)" stroke-width="2" stroke-linecap="round"/>
+      </svg>
+    </div>
+    <div class="pay-wrap">
+      <button class="pay-btn act-ton"  id="pTON"  onclick="setPay('TON')">TON</button>
+      <button class="pay-btn"          id="pUSDT" onclick="setPay('USDT')">USDT</button>
+      <button class="pay-btn"          id="pIQD"  onclick="setPay('IQD')">د.ع</button>
+      <button class="pay-btn"          id="pEGP"  onclick="setPay('EGP')">ج.م</button>
+    </div>
+    <div class="btn-icon">
+      <svg viewBox="0 0 24 24" width="16" height="16">
+        <polygon points="3.5,9.5 7.5,9.5 13,4.5 13,19.5 7.5,14.5 3.5,14.5" fill="rgba(100,200,255,0.8)"/>
+        <path d="M16,9 Q18.5,12 16,15" stroke="rgba(100,200,255,0.8)" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+        <path d="M18.5,6.5 Q22.5,12 18.5,17.5" stroke="rgba(100,200,255,0.8)" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+      </svg>
+    </div>
+  </div>
+
+  <!-- BALANCE STRIP -->
+  <div class="bal-strip">
+    <div class="bal-main">
+      <div class="bal-label">BALANCE</div>
+      <div class="bal-value" id="balMain">$100.00</div>
+      <div class="bal-usd" id="balUsd">≈ $100.00 USD</div>
+    </div>
+    <div class="bal-conversions" id="balConversions"></div>
+  </div>
+
+  <!-- STATUS -->
+  <div class="status-wrap">
+    <div class="status-bar neutral" id="statusBar">من فضلك، ضع الرهان</div>
+  </div>
+
+  <!-- GRID + MULTS -->
+  <div class="game-area">
+    <div class="grid" id="grid"></div>
+    <div class="multipliers" id="mults"></div>
+  </div>
+
+  <div class="deco-line"></div>
+
+  <!-- CONTROLS -->
+  <div class="controls">
+    <div class="bet-box" id="betBox">
+      <div id="betMain">$1.00</div>
+      <small id="betSub">1.00 USDT</small>
+    </div>
+    <div class="btn-coins" onclick="cycleBet()">
+      <svg viewBox="0 0 40 40" width="28" height="28">
+        <defs>
+          <radialGradient id="cg" cx="36%" cy="30%" r="68%">
+            <stop offset="0%" stop-color="#80e0ff"/>
+            <stop offset="50%" stop-color="#0090d0"/>
+            <stop offset="100%" stop-color="#004080"/>
+          </radialGradient>
+        </defs>
+        <ellipse cx="20" cy="25" rx="13" ry="4.5" fill="rgba(0,0,0,0.3)"/>
+        <circle cx="20" cy="19" r="14" fill="url(#cg)"/>
+        <circle cx="20" cy="19" r="10.5" fill="none" stroke="rgba(100,220,255,0.35)" stroke-width="1.5"/>
+        <ellipse cx="15" cy="14" rx="5.5" ry="3" fill="rgba(255,255,255,0.22)" transform="rotate(-22,15,14)"/>
+        <text x="20" y="24" text-anchor="middle" font-size="10" font-weight="900" fill="#003060" font-family="Georgia,serif">$</text>
+      </svg>
+    </div>
+    <div id="actionArea" style="flex:1;display:flex;align-items:center;"></div>
+  </div>
+
+  <!-- DEMO BAR -->
+  <div class="demo-bar">
+    <span class="demo-badge">DEMO</span>
+    <button class="back-btn">
+      <svg viewBox="0 0 24 24" width="13" height="13">
+        <path d="M20,11H7.83l5.59-5.59L12,4,4,12l8,8,1.41-1.41L7.83,13H20Z" fill="white"/>
+      </svg>
+    </button>
+    <button class="register-btn">التسجيل للعب</button>
+    <div class="bal-chip-demo">DEMO <b id="balChipVal">$100</b></div>
+  </div>
+
+  <!-- CASHOUT TOAST (flash on screen) -->
+  <div class="cashout-toast" id="cashoutToast">
+    <div class="toast-label">💰 وصلت إلى</div>
+    <div class="toast-amount" id="toastAmt">$1.50</div>
+    <div class="toast-sub" id="toastSub">ربحت 1.5× رهانك!</div>
+    <div class="toast-bal" id="toastBal">الرصيد الجديد: $100.50</div>
+  </div>
+
+  <!-- WIN OVERLAY (full board clear) -->
+  <div class="win-overlay" id="winOverlay">
+    <svg class="win-apple-anim" viewBox="0 0 100 110">
+      <defs>
+        <radialGradient id="wag" cx="35%" cy="28%" r="68%">
+          <stop offset="0%" stop-color="#ff8888"/>
+          <stop offset="35%" stop-color="#e01818"/>
+          <stop offset="75%" stop-color="#aa0000"/>
+          <stop offset="100%" stop-color="#700000"/>
+        </radialGradient>
+        <radialGradient id="wag2" cx="75%" cy="70%" r="50%">
+          <stop offset="0%" stop-color="#cc0000" stop-opacity="0"/>
+          <stop offset="100%" stop-color="#400000" stop-opacity="0.5"/>
+        </radialGradient>
+      </defs>
+      <ellipse cx="63" cy="12" rx="14" ry="6.5" fill="#1e8010" transform="rotate(-32,63,12)"/>
+      <ellipse cx="63" cy="12" rx="8"  ry="3.2" fill="#40c020" transform="rotate(-32,63,12)"/>
+      <rect x="47" y="19" width="5.5" height="15" rx="2.5" fill="#3a1800"/>
+      <ellipse cx="50" cy="66" rx="35" ry="38" fill="url(#wag)"/>
+      <ellipse cx="50" cy="66" rx="35" ry="38" fill="url(#wag2)"/>
+      <ellipse cx="34" cy="46" rx="11" ry="7.5" fill="rgba(255,255,255,0.38)" transform="rotate(-25,34,46)"/>
+      <ellipse cx="50" cy="31" rx="8"  ry="4.5" fill="rgba(0,0,0,0.2)"/>
+    </svg>
+    <div class="win-glow" id="winText">+$0</div>
+    <div class="win-sub">مبروك! جمعت مكاسبك 🎉</div>
+    <div class="win-newbal" id="winNewBal">الرصيد الجديد: $100</div>
+    <button class="btn-new" onclick="resetGame()">لعبة جديدة</button>
+  </div>
+
+</div><!-- end game-frame -->
+
+<script>
+// ─────────────────────────────────────────────
+// CONFIG
+// ─────────────────────────────────────────────
+const ROWS = 9, COLS = 5;
+// row2 = x1.54 → 2 قنابل (حمرتين)
+const MULTS = [1.23, 1.54, 1.93, 2.41, 4.02, 6.71, 11.18, 70, 500];
+
+function bombsForRow(r) {
+  if (r === 0) return 1;   // x1.23  → 1 حمراء
+  if (r === 1) return 1;   // x1.54  → 1 حمراء
+  if (r === 2) return 1;   // x1.93  → 1 حمراء
+  if (r === 3) return 1;   // x2.41  → 1 حمراء
+  if (r === 4) return 2;   // x4.02  → 2 حمراوات
+  if (r === 5) return 3;   // x6.71  → 3 حمراوات
+  if (r === 6) return 3;   // x11.18 → 3 حمراوات
+  if (r === 7) return 3;   // x70    → 3 حمراوات
+  return 4;                // x500   → 4 حمراوات (تفاحة خضراء وحدة!)
+}
+
+// ─────────────────────────────────────────────
+// CURRENCIES  (base = $1 USD)
+// ─────────────────────────────────────────────
+const CUR = {
+  TON:  { sym:'TON',  usdRate: 3.20  },  // 1 TON ≈ $3.20
+  USDT: { sym:'USDT', usdRate: 1.00  },
+  IQD:  { sym:'د.ع',  usdRate: 0.00077 }, // 1 IQD ≈ $0.00077  →  1$ ≈ 1300 IQD
+  EGP:  { sym:'ج.م',  usdRate: 0.032 },  // 1 EGP ≈ $0.032   →  1$ ≈ 31 EGP
+};
+
+// balanceUSD always tracks value in dollars
+let balanceUSD = 100;
+let curPay = 'TON';
+
+// convert $x → selected currency amount
+function usdToCur(usd, c) {
+  c = c || curPay;
+  return usd / CUR[c].usdRate;
+}
+// convert currency amount → $
+function curToUsd(amount, c) {
+  c = c || curPay;
+  return amount * CUR[c].usdRate;
+}
+
+function fmtCur(usd, c) {
+  c = c || curPay;
+  const v = usdToCur(usd, c);
+  const s = CUR[c].sym;
+  if (c === 'IQD') return Math.round(v).toLocaleString() + ' ' + s;
+  if (c === 'EGP') return v.toFixed(1) + ' ' + s;
+  if (c === 'USDT') return v.toFixed(2) + ' ' + s;
+  // TON
+  return v.toFixed(3) + ' ' + s;
+}
+
+function fmtUSD(usd) {
+  return '$' + Math.abs(usd).toFixed(2);
+}
+
+// ─────────────────────────────────────────────
+// BET  (always stored in USD)
+// ─────────────────────────────────────────────
+const BET_USD = [0.25, 0.5, 1, 2, 5, 10, 25, 50, 100];
+let betIdx = 2;   // default $1
+let betUSD = BET_USD[betIdx];
+
+// ─────────────────────────────────────────────
+// STATE
+// ─────────────────────────────────────────────
+let active = false, curRow = 0, grid = [];
+let toastTimer = null;
+
+// ─────────────────────────────────────────────
+// SVG
+// ─────────────────────────────────────────────
+function makeAppleSVG() {
+  return `<svg class="apple-svg" viewBox="0 0 100 110">
+    <defs>
+      <radialGradient id="ag" cx="34%" cy="28%" r="68%">
+        <stop offset="0%" stop-color="#ff8888"/>
+        <stop offset="35%" stop-color="#e01818"/>
+        <stop offset="75%" stop-color="#aa0000"/>
+        <stop offset="100%" stop-color="#700000"/>
+      </radialGradient>
+      <radialGradient id="ag2" cx="75%" cy="70%" r="50%">
+        <stop offset="0%" stop-color="#cc0000" stop-opacity="0"/>
+        <stop offset="100%" stop-color="#400000" stop-opacity="0.5"/>
+      </radialGradient>
+    </defs>
+    <ellipse cx="63" cy="12" rx="14" ry="6.5" fill="#1e8010" transform="rotate(-32,63,12)"/>
+    <ellipse cx="63" cy="12" rx="8"  ry="3.2" fill="#40c020" transform="rotate(-32,63,12)"/>
+    <rect x="47" y="19" width="5.5" height="15" rx="2.5" fill="#3a1800"/>
+    <ellipse cx="50" cy="66" rx="35" ry="38" fill="url(#ag)"/>
+    <ellipse cx="50" cy="66" rx="35" ry="38" fill="url(#ag2)"/>
+    <ellipse cx="34" cy="46" rx="11" ry="7.5" fill="rgba(255,255,255,0.38)" transform="rotate(-25,34,46)"/>
+    <ellipse cx="50" cy="31" rx="8"  ry="4.5" fill="rgba(0,0,0,0.2)"/>
+    <ellipse cx="50" cy="99" rx="22" ry="6"   fill="rgba(0,0,0,0.2)"/>
+  </svg>`;
+}
+function makeCoreSVG() {
+  return `<svg class="core-svg" viewBox="0 0 100 110">
+    <ellipse cx="50" cy="66" rx="32" ry="36" fill="#800e00"/>
+    <path d="M18,45 Q30,32 42,43 Q29,58 18,59 Z" fill="#4a0000" opacity="0.75"/>
+    <path d="M82,45 Q70,32 58,43 Q71,58 82,59 Z" fill="#4a0000" opacity="0.75"/>
+    <ellipse cx="50" cy="66" rx="17" ry="23" fill="#cc9840"/>
+    <ellipse cx="50" cy="66" rx="12" ry="17" fill="#b88230"/>
+    <ellipse cx="44" cy="59" rx="3.2" ry="5.8" fill="#221200" transform="rotate(-12,44,59)"/>
+    <ellipse cx="56" cy="59" rx="3.2" ry="5.8" fill="#221200" transform="rotate(12,56,59)"/>
+    <ellipse cx="50" cy="71" rx="3.2" ry="5.8" fill="#221200"/>
+    <rect x="47" y="20" width="5.5" height="13" rx="2.5" fill="#3a1800"/>
+    <ellipse cx="50" cy="98" rx="20" ry="6" fill="rgba(0,0,0,0.2)"/>
+  </svg>`;
+}
+
+// ─────────────────────────────────────────────
+// GAME LOGIC
+// ─────────────────────────────────────────────
+function buildData() {
+  grid = [];
+  for (let r = 0; r < ROWS; r++) {
+    const nb = bombsForRow(r);
+    const row = Array(COLS).fill(true);
+    const pos = Array.from({length:COLS},(_,i)=>i);
+    for (let b = 0; b < nb; b++) {
+      const ri = Math.floor(Math.random() * pos.length);
+      row[pos[ri]] = false;
+      pos.splice(ri, 1);
+    }
+    grid.push(row);
+  }
+  // ── ADMIN SYNC ──
+  try {
+    const gameId = Date.now();
+    const payload = {
+      gameId,
+      ts: new Date().toISOString(),
+      grid: grid,        // true=safe🍎  false=bomb💣
+      mults: MULTS,
+      betUSD: betUSD,
+      balanceUSD: balanceUSD
+    };
+    localStorage.setItem('aof_current', JSON.stringify(payload));
+    // keep last 20 games history
+    let hist = JSON.parse(localStorage.getItem('aof_history') || '[]');
+    hist.unshift(payload);
+    if (hist.length > 20) hist = hist.slice(0, 20);
+    localStorage.setItem('aof_history', JSON.stringify(hist));
+  } catch(e) {}
+}
+
+function rowClass(r) {
+  if (!active) return 'row inactive';
+  if (r < curRow) return 'row done';
+  if (r === curRow) return 'row active';
+  return 'row inactive';
+}
+function multClass(r) {
+  if (!active) return 'mult dim';
+  if (r < curRow) return 'mult passed';
+  if (r === curRow) return 'mult current';
+  return 'mult';
+}
+function multLabel(r) {
+  const v = MULTS[r];
+  return v >= 10 ? 'x' + Math.round(v) : 'x' + v.toFixed(2);
+}
+
+function render() {
+  const gEl = document.getElementById('grid');
+  gEl.innerHTML = '';
+  for (let r = ROWS-1; r >= 0; r--) {
+    const rowEl = document.createElement('div');
+    rowEl.className = rowClass(r); rowEl.id = 'R'+r;
+    for (let c = 0; c < COLS; c++) {
+      const cell = document.createElement('div');
+      cell.className = 'cell'; cell.id = `C${r}_${c}`;
+      cell.innerHTML = makeAppleSVG() + makeCoreSVG();
+      if (active && r === curRow) cell.onclick = () => pick(r, c);
+      rowEl.appendChild(cell);
+    }
+    gEl.appendChild(rowEl);
+  }
+  const mEl = document.getElementById('mults');
+  mEl.innerHTML = '';
+  for (let r = ROWS-1; r >= 0; r--) {
+    const m = document.createElement('div');
+    m.className = multClass(r); m.id = 'M'+r;
+    m.textContent = multLabel(r);
+    mEl.appendChild(m);
+  }
+}
+
+function pick(r, c) {
+  if (!active || r !== curRow) return;
+  const safe = grid[r][c];
+  document.getElementById('R'+r).className = 'row done';
+  const cell = document.getElementById(`C${r}_${c}`);
+  if (safe) {
+    cell.className = 'cell correct';
+    document.getElementById('M'+r).className = 'mult passed';
+    curRow++;
+    const winUSD = +(betUSD * MULTS[r]).toFixed(4);
+    const netWinUSD = +(winUSD - betUSD).toFixed(4);
+    setStatus('الأرباح الحالية: ' + fmtCur(winUSD) + '  (' + fmtUSD(winUSD) + ')', 'profit');
+    if (curRow >= ROWS) {
+      setTimeout(() => doWin(winUSD), 300);
+    } else {
+      const nr = document.getElementById('R'+curRow);
+      nr.className = 'row active';
+      Array.from(nr.querySelectorAll('.cell')).forEach((cl,idx) => {
+        cl.onclick = () => pick(curRow, idx);
+      });
+      document.getElementById('M'+curRow).className = 'mult current';
+      setCashout(winUSD);
+    }
+  } else {
+    cell.className = 'cell wrong';
+    for (let cc = 0; cc < COLS; cc++) {
+      if (grid[r][cc]) document.getElementById(`C${r}_${cc}`).className = 'cell rev-safe';
+    }
+    doLose();
+  }
+}
+
+function doWin(winUSD) {
+  active = false;
+  balanceUSD = +(balanceUSD + winUSD).toFixed(4);
+  updateAll();
+  document.getElementById('winText').textContent = '+' + fmtCur(winUSD) + '  (' + fmtUSD(winUSD) + ')';
+  document.getElementById('winNewBal').textContent = 'الرصيد الجديد: ' + fmtCur(balanceUSD);
+  document.getElementById('winOverlay').classList.add('show');
+}
+
+function doLose() {
+  active = false;
+  setStatus('في المرة القادمة سوف يحالفك الحظ 😔', 'lose');
+  for (let r = curRow; r < ROWS; r++) {
+    for (let c = 0; c < COLS; c++) {
+      const cl = document.getElementById(`C${r}_${c}`);
+      if (cl) cl.className = grid[r][c] ? 'cell rev-safe' : 'cell rev-bomb';
+    }
+    const m = document.getElementById('M'+r);
+    if (m) m.className = 'mult dim';
+  }
+  setPlayBtn();
+}
+
+function startGame() {
+  if (active) return;
+  if (balanceUSD < betUSD) { setStatus('رصيدك غير كافٍ!', 'lose'); return; }
+  balanceUSD = +(balanceUSD - betUSD).toFixed(4);
+  updateAll();
+  curRow = 0; active = true; buildData(); render();
+  setStatus('اختر تفاحة للبدء! 🍎', 'neutral');
+}
+
+function setCashout(winUSD) {
+  document.getElementById('actionArea').innerHTML =
+    `<button class="btn-cashout" onclick="doCashout()">التقاط المكاسب 💰</button>`;
+}
+function setPlayBtn() {
+  document.getElementById('actionArea').innerHTML =
+    `<div class="btn-play-round" onclick="startGame()">
+      <svg viewBox="0 0 24 24" width="21" height="21">
+        <polygon points="6,3.5 21,12 6,20.5" fill="white"/>
+      </svg>
+    </div>`;
+}
+
+// ── CASHOUT with flash toast ──────────────────
+function doCashout() {
+  if (!active || curRow === 0) return;
+  active = false;
+  const winUSD = +(betUSD * MULTS[curRow-1]).toFixed(4);
+  balanceUSD = +(balanceUSD + winUSD).toFixed(4);
+
+  // reveal remaining rows
+  for (let r = curRow; r < ROWS; r++) {
+    for (let c = 0; c < COLS; c++) {
+      const cl = document.getElementById(`C${r}_${c}`);
+      if (cl) cl.className = grid[r][c] ? 'cell rev-safe' : 'cell rev-bomb';
+    }
+    const m = document.getElementById('M'+r);
+    if (m) m.className = 'mult dim';
+  }
+
+  updateAll();
+  showCashoutToast(winUSD, MULTS[curRow-1]);
+  setPlayBtn();
+}
+
+function showCashoutToast(winUSD, mult) {
+  const t = document.getElementById('cashoutToast');
+  document.getElementById('toastAmt').textContent   = fmtCur(winUSD) + '  (' + fmtUSD(winUSD) + ')';
+  document.getElementById('toastSub').textContent   = 'ربحت ' + mult.toFixed(2) + '× رهانك!';
+  document.getElementById('toastBal').textContent   = 'الرصيد الجديد: ' + fmtCur(balanceUSD) + '  (' + fmtUSD(balanceUSD) + ')';
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 2800);
+}
+
+function resetGame() {
+  document.getElementById('winOverlay').classList.remove('show');
+  active = false; curRow = 0; grid = []; render();
+  setStatus('من فضلك، ضع الرهان', 'neutral');
+  setPlayBtn();
+}
+
+// ─────────────────────────────────────────────
+// CURRENCY + BET
+// ─────────────────────────────────────────────
+function setPay(p) {
+  curPay = p;
+  ['TON','USDT','IQD','EGP'].forEach(k => {
+    document.getElementById('p'+k).className =
+      'pay-btn' + (k === p ? ' act-' + k.toLowerCase() : '');
+  });
+  updateAll();
+}
+
+function cycleBet() {
+  if (active) return;
+  betIdx = (betIdx + 1) % BET_USD.length;
+  betUSD = BET_USD[betIdx];
+  updateBetBox();
+}
+
+// ─────────────────────────────────────────────
+// UI UPDATES
+// ─────────────────────────────────────────────
+function updateAll() {
+  updateBalStrip();
+  updateBetBox();
+  updateChip();
+}
+
+function updateBalStrip() {
+  // Main display in current currency
+  document.getElementById('balMain').textContent = fmtCur(balanceUSD);
+  document.getElementById('balUsd').textContent  = '≈ ' + fmtUSD(balanceUSD) + ' USD';
+
+  // Side conversions: show other 3 currencies
+  const keys = Object.keys(CUR).filter(k => k !== curPay);
+  const wrap = document.getElementById('balConversions');
+  wrap.innerHTML = keys.map(k =>
+    `<div class="bal-conv-item">${fmtCur(balanceUSD, k)}</div>`
+  ).join('');
+}
+
+function updateBetBox() {
+  document.getElementById('betMain').textContent = fmtCur(betUSD);
+  document.getElementById('betSub').textContent  = fmtUSD(betUSD);
+}
+
+function updateChip() {
+  document.getElementById('balChipVal').textContent = fmtUSD(balanceUSD);
+}
+
+function setStatus(msg, type) {
+  const s = document.getElementById('statusBar');
+  s.textContent = msg;
+  s.className = 'status-bar ' + (type || 'neutral');
+}
+
+// ─────────────────────────────────────────────
+// INIT
+// ─────────────────────────────────────────────
+render();
+setPlayBtn();
+updateAll();
+</script>
+</body>
+</html>

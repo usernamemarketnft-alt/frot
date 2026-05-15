@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin Panel – Apple of Fortune</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Tajawal:wght@400;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #03091a;
+  --panel: #060f1e;
+  --border: rgba(0,150,220,0.2);
+  --gold: #f0c040;
+  --neon: #00d4ff;
+  --red: #ff4444;
+  --green: #00e676;
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+body {
+  font-family:'Tajawal',sans-serif;
+  background: radial-gradient(ellipse at 20% 80%, rgba(0,80,180,0.12) 0%, transparent 50%),
+              linear-gradient(180deg,#03091a 0%,#020610 100%);
+  min-height:100vh;
+  color:#fff;
+  padding:16px;
+}
+
+/* ── HEADER ── */
+.header {
+  display:flex; align-items:center; justify-content:space-between;
+  background:linear-gradient(90deg,rgba(0,20,50,0.95),rgba(0,30,70,0.98));
+  border:1px solid rgba(0,200,255,0.25);
+  border-radius:14px;
+  padding:14px 20px;
+  margin-bottom:16px;
+  box-shadow:0 0 40px rgba(0,100,200,0.1);
+}
+.header-title {
+  font-family:'Cinzel',serif;
+  font-size:20px; font-weight:900;
+  color:var(--neon);
+  text-shadow:0 0 20px rgba(0,212,255,0.6);
+}
+.header-sub { font-size:11px; color:rgba(100,180,255,0.6); margin-top:2px; }
+.badge-admin {
+  background:linear-gradient(135deg,rgba(200,30,20,0.9),rgba(140,10,10,0.95));
+  color:#fff; font-size:11px; font-weight:900;
+  padding:4px 10px; border-radius:6px;
+  font-family:'Cinzel',serif; letter-spacing:1px;
+  border:1px solid rgba(255,60,40,0.3);
+}
+
+/* ── STATUS PILL ── */
+.status-pill {
+  display:inline-flex; align-items:center; gap:6px;
+  background:rgba(0,0,0,0.3);
+  border:1px solid var(--border);
+  border-radius:20px; padding:5px 12px;
+  font-size:12px; font-weight:700;
+  color:rgba(100,180,255,0.7);
+  margin-bottom:14px;
+}
+.dot {
+  width:8px; height:8px; border-radius:50%;
+  background:#555; animation:pulse 2s infinite;
+}
+.dot.live { background:var(--green); box-shadow:0 0 8px rgba(0,230,118,0.6); }
+.dot.idle { background:rgba(100,150,200,0.5); animation:none; }
+@keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.4} }
+
+/* ── REFRESH ── */
+.btn-refresh {
+  background:linear-gradient(180deg,rgba(0,180,255,0.2),rgba(0,120,200,0.25));
+  border:1px solid rgba(0,180,255,0.35);
+  border-radius:9px; color:#29b6f6;
+  font-size:13px; font-weight:800; font-family:'Tajawal',sans-serif;
+  padding:8px 18px; cursor:pointer;
+  transition:transform 0.12s;
+}
+.btn-refresh:active { transform:scale(0.95); }
+
+/* ── STATS ROW ── */
+.stats-row {
+  display:grid; grid-template-columns:repeat(3,1fr); gap:8px;
+  margin-bottom:14px;
+}
+.stat-card {
+  background:rgba(0,15,35,0.9);
+  border:1px solid var(--border);
+  border-radius:11px; padding:10px 12px;
+  text-align:center;
+}
+.stat-val {
+  font-family:'Cinzel',serif;
+  font-size:20px; font-weight:900;
+  color:var(--neon);
+  text-shadow:0 0 12px rgba(0,212,255,0.5);
+}
+.stat-lbl { font-size:10px; color:rgba(100,160,220,0.6); margin-top:2px; font-weight:700; }
+
+/* ── GAME INFO BAR ── */
+.game-info {
+  background:rgba(0,10,25,0.9);
+  border:1px solid rgba(0,150,220,0.2);
+  border-radius:10px; padding:9px 14px;
+  display:flex; gap:16px; align-items:center;
+  margin-bottom:12px; flex-wrap:wrap;
+}
+.gi-item { font-size:11px; color:rgba(120,180,240,0.7); font-weight:700; }
+.gi-item span { color:#fff; }
+.gi-item .gold { color:var(--gold); }
+
+/* ── GRID PANEL ── */
+.grid-panel {
+  background:linear-gradient(170deg,#060f1e 0%,#040a16 100%);
+  border:1px solid var(--border);
+  border-radius:14px;
+  padding:14px;
+  margin-bottom:14px;
+  box-shadow:0 0 30px rgba(0,0,0,0.6);
+}
+.grid-panel-title {
+  font-size:12px; font-weight:900; letter-spacing:1px;
+  color:rgba(100,180,255,0.6);
+  margin-bottom:10px;
+  display:flex; align-items:center; gap:6px;
+}
+
+/* ── GRID ── */
+.admin-grid { display:flex; flex-direction:column; gap:5px; }
+.admin-row {
+  display:flex; gap:5px; align-items:center;
+}
+.row-label {
+  width:58px; flex-shrink:0;
+  font-family:'Cinzel',serif;
+  font-size:10px; font-weight:900;
+  color:rgba(80,150,220,0.6);
+  text-align:center;
+  background:rgba(0,0,0,0.3);
+  border:1px solid rgba(0,80,150,0.2);
+  border-radius:6px; padding:4px 3px;
+  line-height:1.2;
+}
+.row-label .mult-val { color:var(--neon); font-size:11px; }
+
+.admin-cell {
+  flex:1; height:42px; border-radius:8px;
+  display:flex; align-items:center; justify-content:center;
+  font-size:20px;
+  border:1.5px solid transparent;
+  transition:all 0.2s;
+  position:relative;
+}
+.admin-cell.safe {
+  background:linear-gradient(155deg,rgba(0,180,70,0.18),rgba(0,100,40,0.32));
+  border-color:rgba(0,220,90,0.4);
+  box-shadow:0 0 10px rgba(0,200,80,0.12);
+}
+.admin-cell.bomb {
+  background:linear-gradient(155deg,rgba(255,40,20,0.22),rgba(160,10,5,0.38));
+  border-color:rgba(255,60,40,0.4);
+  box-shadow:0 0 10px rgba(220,20,10,0.15);
+}
+.admin-cell.unknown {
+  background:rgba(10,20,45,0.8);
+  border-color:rgba(0,80,140,0.2);
+}
+.admin-cell .cell-num {
+  position:absolute; bottom:2px; right:4px;
+  font-size:8px; font-weight:900;
+  color:rgba(255,255,255,0.3);
+  font-family:'Cinzel',serif;
+}
+
+/* ── HISTORY ── */
+.history-panel {
+  background:rgba(0,10,25,0.9);
+  border:1px solid var(--border);
+  border-radius:14px;
+  padding:14px;
+}
+.history-title {
+  font-size:12px; font-weight:900; letter-spacing:1px;
+  color:rgba(100,180,255,0.6);
+  margin-bottom:10px;
+}
+.hist-item {
+  background:rgba(0,0,0,0.3);
+  border:1px solid rgba(0,80,150,0.2);
+  border-radius:9px;
+  padding:8px 10px;
+  margin-bottom:6px;
+  cursor:pointer;
+  transition:border-color 0.15s;
+}
+.hist-item:hover { border-color:rgba(0,180,255,0.35); }
+.hist-item.selected { border-color:rgba(0,220,255,0.5); background:rgba(0,50,100,0.2); }
+.hist-head {
+  display:flex; justify-content:space-between; align-items:center;
+  font-size:11px; color:rgba(120,180,240,0.8); font-weight:700;
+}
+.hist-id { font-family:'Cinzel',serif; color:var(--neon); font-size:10px; }
+.hist-mini {
+  display:flex; flex-direction:column; gap:2px; margin-top:6px;
+}
+.hist-mini-row {
+  display:flex; gap:3px;
+}
+.hist-cell {
+  width:18px; height:18px; border-radius:4px;
+  display:flex; align-items:center; justify-content:center;
+  font-size:10px;
+}
+.hist-cell.s { background:rgba(0,180,70,0.25); border:1px solid rgba(0,200,80,0.3); }
+.hist-cell.b { background:rgba(255,40,20,0.25); border:1px solid rgba(255,60,40,0.3); }
+
+/* ── NO DATA ── */
+.no-data {
+  text-align:center; padding:40px 20px;
+  color:rgba(100,160,220,0.5);
+  font-size:14px; font-weight:700;
+}
+.no-data-icon { font-size:40px; margin-bottom:10px; }
+
+/* ── LEGEND ── */
+.legend {
+  display:flex; gap:12px; margin-bottom:12px; flex-wrap:wrap;
+}
+.leg-item {
+  display:flex; align-items:center; gap:5px;
+  font-size:11px; color:rgba(120,180,240,0.7); font-weight:700;
+}
+.leg-box {
+  width:20px; height:20px; border-radius:5px;
+  display:flex; align-items:center; justify-content:center; font-size:12px;
+}
+
+/* ── LIVE BADGE ── */
+.live-badge {
+  background:linear-gradient(135deg,rgba(0,180,80,0.2),rgba(0,120,50,0.3));
+  border:1px solid rgba(0,200,80,0.35);
+  border-radius:6px;
+  padding:2px 8px;
+  font-size:10px; font-weight:900;
+  color:var(--green);
+  letter-spacing:1px;
+  animation:pulse 1.5s infinite;
+}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div>
+    <div class="header-title">🎛️ Admin Panel</div>
+    <div class="header-sub">Apple of Fortune – كشف التفاحات</div>
+  </div>
+  <div class="badge-admin">ADMIN</div>
+</div>
+
+<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;flex-wrap:wrap;gap:8px;">
+  <div class="status-pill">
+    <div class="dot" id="statusDot"></div>
+    <span id="statusText">جاري التحقق...</span>
+  </div>
+  <button class="btn-refresh" onclick="loadData()">🔄 تحديث</button>
+</div>
+
+<!-- STATS -->
+<div class="stats-row">
+  <div class="stat-card">
+    <div class="stat-val" id="statGames">0</div>
+    <div class="stat-lbl">إجمالي الجولات</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-val" id="statBet" style="color:var(--gold);">—</div>
+    <div class="stat-lbl">الرهان الحالي</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-val" id="statBal" style="color:var(--green);">—</div>
+    <div class="stat-lbl">الرصيد</div>
+  </div>
+</div>
+
+<!-- GAME INFO -->
+<div class="game-info" id="gameInfo" style="display:none">
+  <div class="gi-item">🎮 جولة: <span id="giId">—</span></div>
+  <div class="gi-item">🕐 الوقت: <span id="giTime">—</span></div>
+  <div class="gi-item">💰 الرهان: <span class="gold" id="giBet">—</span></div>
+</div>
+
+<!-- CURRENT GAME GRID -->
+<div class="grid-panel">
+  <div class="grid-panel-title">
+    🍎 الجولة الحالية
+    <span class="live-badge" id="liveBadge" style="display:none">LIVE</span>
+  </div>
+
+  <div class="legend">
+    <div class="leg-item"><div class="leg-box safe">🍎</div> تفاحة خضراء (آمنة)</div>
+    <div class="leg-item"><div class="leg-box bomb">💣</div> تفاحة حمراء (قنبلة)</div>
+  </div>
+
+  <div id="currentGrid">
+    <div class="no-data">
+      <div class="no-data-icon">🔒</div>
+      <div>لا توجد جولة نشطة</div>
+      <div style="font-size:11px;margin-top:6px;opacity:0.7;">افتح اللعبة في نفس المتصفح واضغط Play</div>
+    </div>
+  </div>
+</div>
+
+<!-- HISTORY -->
+<div class="history-panel">
+  <div class="history-title">📜 سجل الجولات السابقة</div>
+  <div id="historyList">
+    <div class="no-data">
+      <div>لا يوجد سجل بعد</div>
+    </div>
+  </div>
+</div>
+
+<script>
+const MULTS_DEFAULT = [1.23, 1.54, 1.93, 2.41, 4.02, 6.71, 11.18, 70, 500];
+let currentData = null;
+let selectedHistIdx = -1;
+
+function loadData() {
+  try {
+    const raw = localStorage.getItem('aof_current');
+    const histRaw = localStorage.getItem('aof_history');
+
+    if (raw) {
+      currentData = JSON.parse(raw);
+      renderCurrentGame(currentData);
+    } else {
+      showNoGame();
+    }
+
+    const hist = histRaw ? JSON.parse(histRaw) : [];
+    document.getElementById('statGames').textContent = hist.length;
+    renderHistory(hist);
+
+    // status
+    if (currentData) {
+      document.getElementById('statusDot').className = 'dot live';
+      document.getElementById('statusText').textContent = 'بيانات موجودة ✓';
+      document.getElementById('statBet').textContent = '$' + (currentData.betUSD || 0).toFixed(2);
+      document.getElementById('statBal').textContent = '$' + (currentData.balanceUSD || 0).toFixed(2);
+      document.getElementById('liveBadge').style.display = '';
+    } else {
+      document.getElementById('statusDot').className = 'dot idle';
+      document.getElementById('statusText').textContent = 'في انتظار جولة جديدة...';
+      document.getElementById('liveBadge').style.display = 'none';
+    }
+
+  } catch(e) {
+    document.getElementById('statusDot').className = 'dot idle';
+    document.getElementById('statusText').textContent = 'خطأ في قراءة البيانات';
+  }
+}
+
+function renderCurrentGame(data) {
+  if (!data || !data.grid) { showNoGame(); return; }
+
+  // game info bar
+  const gi = document.getElementById('gameInfo');
+  gi.style.display = 'flex';
+  document.getElementById('giId').textContent = '#' + String(data.gameId).slice(-6);
+  const dt = new Date(data.ts);
+  document.getElementById('giTime').textContent = dt.toLocaleTimeString('ar-IQ');
+  document.getElementById('giBet').textContent = '$' + (data.betUSD||0).toFixed(2);
+
+  document.getElementById('currentGrid').innerHTML = buildGridHTML(data.grid, data.mults || MULTS_DEFAULT, true);
+}
+
+function showNoGame() {
+  document.getElementById('gameInfo').style.display = 'none';
+  document.getElementById('currentGrid').innerHTML = `
+    <div class="no-data">
+      <div class="no-data-icon">🔒</div>
+      <div>لا توجد جولة نشطة</div>
+      <div style="font-size:11px;margin-top:6px;opacity:0.7;">افتح اللعبة في نفس المتصفح واضغط Play</div>
+    </div>`;
+}
+
+function buildGridHTML(grid, mults, large) {
+  const ROWS = grid.length;
+  const COLS = grid[0] ? grid[0].length : 5;
+  let html = '<div class="admin-grid">';
+
+  for (let r = ROWS - 1; r >= 0; r--) {
+    const m = mults[r];
+    const mLabel = m >= 10 ? 'x' + Math.round(m) : 'x' + m.toFixed(2);
+    html += '<div class="admin-row">';
+    html += `<div class="row-label">
+      <div class="mult-val">${mLabel}</div>
+      <div style="font-size:9px;opacity:0.55;">صف ${r+1}</div>
+    </div>`;
+
+    for (let c = 0; c < COLS; c++) {
+      const val = grid[r][c]; // true=safe, false=bomb
+      const cls = val ? 'safe' : 'bomb';
+      const icon = val ? '🍎' : '💣';
+      html += `<div class="admin-cell ${cls}">
+        ${icon}
+        <span class="cell-num">${c+1}</span>
+      </div>`;
+    }
+    html += '</div>';
+  }
+  html += '</div>';
+  return html;
+}
+
+function renderHistory(hist) {
+  const el = document.getElementById('historyList');
+  if (!hist.length) {
+    el.innerHTML = '<div class="no-data"><div>لا يوجد سجل بعد</div></div>';
+    return;
+  }
+
+  let html = '';
+  hist.forEach((item, idx) => {
+    const dt = new Date(item.ts);
+    const timeStr = dt.toLocaleString('ar-IQ');
+    const id = '#' + String(item.gameId).slice(-6);
+    const isSelected = idx === selectedHistIdx;
+
+    // mini grid
+    let miniHtml = '<div class="hist-mini">';
+    const g = item.grid;
+    for (let r = g.length - 1; r >= 0; r--) {
+      miniHtml += '<div class="hist-mini-row">';
+      for (let c = 0; c < g[r].length; c++) {
+        const v = g[r][c];
+        miniHtml += `<div class="hist-cell ${v?'s':'b'}">${v?'🍎':'💣'}</div>`;
+      }
+      miniHtml += '</div>';
+    }
+    miniHtml += '</div>';
+
+    html += `<div class="hist-item${isSelected?' selected':''}" onclick="selectHist(${idx})">
+      <div class="hist-head">
+        <span class="hist-id">${id}</span>
+        <span>${timeStr}</span>
+        <span style="color:var(--gold)">$${(item.betUSD||0).toFixed(2)}</span>
+      </div>
+      ${isSelected ? miniHtml : ''}
+    </div>`;
+  });
+
+  el.innerHTML = html;
+}
+
+function selectHist(idx) {
+  const histRaw = localStorage.getItem('aof_history');
+  if (!histRaw) return;
+  const hist = JSON.parse(histRaw);
+
+  if (selectedHistIdx === idx) {
+    selectedHistIdx = -1;
+  } else {
+    selectedHistIdx = idx;
+    // show in main grid
+    const item = hist[idx];
+    renderCurrentGame(item);
+    document.getElementById('liveBadge').style.display = 'none';
+    const badge = document.getElementById('liveBadge');
+    badge.style.display = 'none';
+  }
+  renderHistory(hist);
+}
+
+// Auto-refresh every 2 seconds
+loadData();
+setInterval(loadData, 2000);
+</script>
+</body>
+</html>
